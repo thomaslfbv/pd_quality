@@ -9,8 +9,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Check release tag preflight
@@ -34,7 +34,7 @@ jobs:
           fi
           cat resolve.log
           grep -q ResolutionImpossible resolve.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wheel
           path: dist/*.whl
@@ -42,7 +42,8 @@ jobs:
 
   test:
     needs: build
-    runs-on: ubuntu-latest
+    # setup-python provides Python 3.8 on Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -55,11 +56,11 @@ jobs:
           - {python: "3.14", pandas: "pandas", numpy: "numpy"}
     name: Python ${{ matrix.stack.python }} / ${{ matrix.stack.pandas }} / ${{ matrix.stack.numpy }} / wheel${{ matrix.extra }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.stack.python }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: wheel
           path: ${{ runner.temp }}/dist
