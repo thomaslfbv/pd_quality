@@ -13,6 +13,42 @@ pip install pd_quality
 pip install "pd_quality[rich]"
 ```
 
+### Dependency compatibility
+
+| Python | pandas | NumPy |
+| --- | --- | --- |
+| 3.8–3.10 | 1.5.0 or later | 1.20.0 or later, below 2 |
+| 3.11 or later | 2.2.2 or later | Any version supported by the selected pandas and Python |
+
+These are package constraints. The selected pandas release may require a higher
+NumPy minimum. The split preserves older pandas on Python 3.8–3.10 and allows
+both NumPy generations on newer Python. Python package metadata cannot select a
+dependency based on the installed version of another dependency. As a result,
+Python 3.9–3.10 environments using NumPy 2 and Python 3.11+ environments using
+pandas below 2.2.2 fall outside these bounds, even if a specific pair works.
+Older pandas wheels such as 1.5.3 can fail at import with NumPy 2. The first
+pandas wheels supporting both NumPy generations shipped in
+[pandas 2.2.2](https://pandas.pydata.org/docs/whatsnew/v2.2.2.html).
+
+On pushes and pull requests, CI builds the wheel and source archive and runs the
+tests against the installed wheel outside the checkout, with and without Rich.
+The matrix covers pandas 1.5.0 and 1.5.3, the pandas 2.2.2 boundary with both
+NumPy generations, and current dependencies on Python 3.14.
+
+### Release tag preflight
+
+Before creating a tag or GitHub release, run the following from the intended
+release checkout with Python 3.11 or later. Replace the example with the proposed
+tag. The command exits unsuccessfully unless it matches `v` followed by the
+exact project version in `pyproject.toml`.
+
+```bash
+python scripts/check_release_tag.py v0.3.1
+```
+
+CI checks the actual tag on tag pushes. The release workflow independently
+compares the release tag with the installed distribution version before publishing.
+
 ## Utilisation
 
 ```python
